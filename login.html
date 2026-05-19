@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>致你 · 解锁信笺</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=Great+Vibes&family=Noto+Serif+SC:wght@400;600;700&family=Playfair+Display:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    :root {
+      --cream: #fef6e4;
+      --rose: #fde9e9;
+      --gold: #f3e3cc;
+      --env-out: #efe1c9;
+      --env-dark: #d6c2a0;
+      --seal: #8b1a1a;
+      --seal-dark: #5c0e0e;
+      --paper: #faf3e0;
+      --ink: #3d1c02;
+      --ink-soft: rgba(61, 28, 2, 0.68);
+      --line: rgba(170, 130, 90, 0.28);
+      --shadow: 0 26px 70px rgba(70, 36, 14, 0.16);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: 100%;
+      min-height: 100%;
+    }
+
+    body {
+      position: relative;
+      min-height: 100vh;
+      overflow: hidden;
+      color: var(--ink);
+      font-family: "Playfair Display", "Noto Serif SC", serif;
+      background: radial-gradient(ellipse at 50% 40%, #fef8f0 0%, #fef0e8 32%, #fde4e4 64%, #fce8e0 100%);
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(ellipse at 50% 50%, transparent 36%, rgba(120, 40, 40, 0.08) 100%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      width: 640px;
+      height: 640px;
+      top: 8%;
+      left: 50%;
+      transform: translateX(-50%);
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 228, 208, 0.38) 0%, transparent 72%);
+      pointer-events: none;
+      z-index: 0;
+      animation: lightPulse 5s ease-in-out infinite;
+    }
+
+    @keyframes lightPulse {
+      0%, 100% { opacity: 0.65; transform: translateX(-50%) scale(1); }
+      50% { opacity: 1; transform: translateX(-50%) scale(1.08); }
+    }
+
+    #petalsCanvas,
+    #sparkCanvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    #petalsCanvas { z-index: 1; }
+    #sparkCanvas { z-index: 6; }
+
+    .scene {
+      position: relative;
+      z-index: 3;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px;
+    }
+
+    .login-stage {
+      width: min(980px, 100%);
+      display: grid;
+      grid-template-columns: minmax(280px, 0.92fr) minmax(320px, 1.08fr);
+      gap: 28px;
+      align-items: center;
+    }
+
+    .intro-panel,
+    .letter-panel {
+      position: relative;
+    }
+
+    .intro-panel {
+      padding: 34px 26px;
+      color: rgba(85, 48, 26, 0.88);
+    }
+
+    .kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      background: rgba(255, 250, 245, 0.46);
+      box-shadow: 0 12px 30px rgba(160, 110, 90, 0.08);
+      font-family: "Cormorant Garamond", serif;
+      font-size: 15px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    .kicker i {
+      color: rgba(139, 26, 26, 0.82);
+    }
+
+    .intro-panel h1 {
+      margin-top: 22px;
+      font-size: clamp(42px, 6vw, 68px);
+      line-height: 0.95;
+      font-weight: 600;
+      color: var(--ink);
+      text-shadow: 0 2px 0 rgba(255, 255, 255, 0.25);
+    }
+
+    .intro-panel h1 span {
+      display: block;
+      font-family: "Great Vibes", cursive;
+      font-size: clamp(44px, 7vw, 78px);
+      color: rgba(139, 26, 26, 0.94);
+      margin-top: 10px;
+    }
+
+    .intro-copy {
+      margin-top: 22px;
+      max-width: 390px;
+      font-family: "Noto Serif SC", serif;
+      font-size: 15px;
+      line-height: 2;
+      color: rgba(61, 28, 2, 0.78);
+    }
+
+    .ornament {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 24px;
+      color: rgba(150, 105, 72, 0.46);
+    }
+
+    .ornament::before,
+    .ornament::after {
+      content: "";
+      width: 92px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(170, 130, 90, 0.44), transparent);
+    }
+
+    .meta-note {
+      margin-top: 22px;
+      display: grid;
+      gap: 10px;
+      font-family: "Cormorant Garamond", serif;
+      font-size: 17px;
+      color: rgba(86, 50, 32, 0.72);
+    }
+
+    .meta-note div {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .letter-panel {
+      transform-style: preserve-3d;
+      perspective: 1500px;
+    }
+
+    .letter-shell {
+      position: relative;
+      padding: 28px;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.05)),
+        linear-gradient(145deg, rgba(247, 237, 220, 0.82), rgba(241, 228, 204, 0.64));
+      border-radius: 26px;
+      border: 1px solid rgba(255, 255, 255, 0.36);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(4px);
+    }
+
+    .letter-shell::before {
+      content: "";
+      position: absolute;
+      inset: 16px;
+      border-radius: 18px;
+      border: 1px dashed rgba(173, 133, 92, 0.22);
+      pointer-events: none;
+    }
+
+    .stamp {
+      position: absolute;
+      top: 18px;
+      right: 22px;
+      width: 58px;
+      height: 68px;
+      border: 2px dashed rgba(160, 130, 100, 0.3);
+      display: grid;
+      place-items: center;
+      color: rgba(160, 130, 100, 0.3);
+      border-radius: 2px;
+      transform: rotate(4deg);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .stamp i {
+      font-size: 24px;
+    }
+
+    .letter-paper {
+      position: relative;
+      overflow: hidden;
+      border-radius: 4px;
+      padding: 44px 38px 36px;
+      background:
+        radial-gradient(ellipse at 20% 80%, rgba(180, 140, 100, 0.08) 0%, transparent 50%),
+        radial-gradient(ellipse at 80% 18%, rgba(180, 140, 100, 0.06) 0%, transparent 48%),
+        repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(180, 140, 100, 0.015) 3px, rgba(180, 140, 100, 0.015) 5px),
+        var(--paper);
+      box-shadow:
+        0 6px 14px rgba(0, 0, 0, 0.08),
+        0 18px 40px rgba(0, 0, 0, 0.1),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.2);
+    }
+
+    .letter-paper::before,
+    .letter-paper::after {
+      content: "";
+      position: absolute;
+      inset: 14px;
+      pointer-events: none;
+    }
+
+    .letter-paper::before {
+      border: 2px solid rgba(180, 140, 100, 0.24);
+    }
+
+    .letter-paper::after {
+      inset: 20px;
+      border: 1px solid rgba(180, 140, 100, 0.18);
+    }
+
+    .paper-heart {
+      position: absolute;
+      font-size: 16px;
+      color: rgba(180, 120, 100, 0.28);
+      z-index: 1;
+    }
+
+    .paper-heart.tl { top: 24px; left: 28px; transform: rotate(-18deg); }
+    .paper-heart.tr { top: 24px; right: 28px; transform: rotate(18deg); }
+    .paper-heart.bl { bottom: 22px; left: 28px; transform: rotate(-140deg); }
+    .paper-heart.br { bottom: 22px; right: 28px; transform: rotate(140deg); }
+
+    .paper-head,
+    .form-area,
+    .status,
+    .hint {
+      position: relative;
+      z-index: 2;
+    }
+
+    .paper-head {
+      text-align: center;
+      margin-bottom: 26px;
+    }
+
+    .paper-head .eyebrow {
+      font-family: "Cormorant Garamond", serif;
+      font-size: 15px;
+      letter-spacing: 4px;
+      color: rgba(130, 90, 60, 0.56);
+      text-transform: uppercase;
+    }
+
+    .paper-head .title {
+      margin-top: 10px;
+      font-family: "Great Vibes", cursive;
+      font-size: 48px;
+      line-height: 1;
+      color: var(--ink);
+    }
+
+    .paper-head .subline {
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      color: rgba(155, 115, 80, 0.5);
+    }
+
+    .paper-head .subline::before,
+    .paper-head .subline::after {
+      content: "";
+      width: 64px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(170, 130, 90, 0.44), transparent);
+    }
+
+    .paper-text {
+      margin-bottom: 20px;
+      text-align: center;
+      font-family: "Noto Serif SC", serif;
+      font-size: 15px;
+      line-height: 1.9;
+      color: var(--ink-soft);
+    }
+
+    .field {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 15px 16px;
+      border-radius: 16px;
+      background: rgba(255, 251, 244, 0.76);
+      border: 1px solid rgba(208, 180, 146, 0.58);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
+    }
+
+    .field i {
+      color: rgba(139, 26, 26, 0.9);
+      font-size: 15px;
+    }
+
+    .field input {
+      width: 100%;
+      border: 0;
+      outline: none;
+      background: transparent;
+      font-family: "Noto Serif SC", serif;
+      font-size: 15px;
+      color: var(--ink);
+      letter-spacing: 0.2px;
+    }
+
+    .field input::placeholder {
+      color: rgba(61, 28, 2, 0.4);
+    }
+
+    .actions {
+      margin-top: 20px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .seal-btn {
+      position: relative;
+      width: 112px;
+      height: 112px;
+      border: 0;
+      border-radius: 50%;
+      cursor: pointer;
+      background: radial-gradient(circle at 35% 28%, #d43030 0%, var(--seal) 42%, var(--seal-dark) 100%);
+      box-shadow:
+        0 6px 18px rgba(0, 0, 0, 0.28),
+        0 18px 34px rgba(139, 26, 26, 0.22),
+        inset 0 2px 3px rgba(255, 255, 255, 0.16),
+        inset 0 -2px 4px rgba(0, 0, 0, 0.2);
+      color: rgba(255, 226, 210, 0.86);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    }
+
+    .seal-btn::before {
+      content: "";
+      position: absolute;
+      inset: 6px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .seal-btn::after {
+      content: "";
+      position: absolute;
+      inset: -6px;
+      border-radius: 50%;
+      border: 2px solid rgba(200, 80, 80, 0.18);
+      animation: sealGlow 2s ease-in-out infinite;
+    }
+
+    .seal-btn:hover {
+      transform: translateY(-2px) scale(1.04);
+      box-shadow:
+        0 8px 22px rgba(0, 0, 0, 0.32),
+        0 24px 42px rgba(139, 26, 26, 0.28),
+        0 0 32px rgba(180, 40, 40, 0.2),
+        inset 0 2px 3px rgba(255, 255, 255, 0.16),
+        inset 0 -2px 4px rgba(0, 0, 0, 0.2);
+    }
+
+    .seal-btn:active {
+      transform: scale(0.96);
+    }
+
+    .seal-btn:disabled {
+      cursor: wait;
+      filter: saturate(0.82);
+      opacity: 0.9;
+    }
+
+    .seal-btn .seal-inner {
+      display: grid;
+      gap: 3px;
+      place-items: center;
+      line-height: 1;
+    }
+
+    .seal-btn .seal-heart {
+      font-size: 28px;
+      animation: heartBeat 1.5s ease-in-out infinite;
+    }
+
+    .seal-btn .seal-text {
+      font-family: "Cormorant Garamond", serif;
+      font-size: 16px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    @keyframes sealGlow {
+      0%, 100% { border-color: rgba(200, 80, 80, 0.15); box-shadow: 0 0 8px rgba(200, 60, 60, 0.08); }
+      50% { border-color: rgba(220, 100, 100, 0.3); box-shadow: 0 0 18px rgba(200, 60, 60, 0.18); }
+    }
+
+    @keyframes heartBeat {
+      0%, 100% { transform: scale(1); }
+      15% { transform: scale(1.14); }
+      30% { transform: scale(1); }
+    }
+
+    .status {
+      min-height: 24px;
+      margin-top: 18px;
+      text-align: center;
+      font-family: "Noto Serif SC", serif;
+      font-size: 13px;
+      font-weight: 600;
+      color: #9a2332;
+    }
+
+    .status.ok {
+      color: #7c4d10;
+    }
+
+    .hint {
+      margin-top: 14px;
+      text-align: center;
+      font-family: "Cormorant Garamond", serif;
+      font-size: 15px;
+      letter-spacing: 0.6px;
+      color: rgba(110, 78, 56, 0.62);
+      font-style: italic;
+    }
+
+    .floating-petal {
+      position: fixed;
+      z-index: 2;
+      pointer-events: none;
+      color: rgba(224, 113, 134, 0.5);
+      animation: petalFall linear infinite;
+    }
+
+    @keyframes petalFall {
+      0% {
+        transform: translateY(-12vh) rotate(0deg) translateX(0);
+        opacity: 0;
+      }
+      12% {
+        opacity: 0.72;
+      }
+      100% {
+        transform: translateY(112vh) rotate(540deg) translateX(var(--drift));
+        opacity: 0;
+      }
+    }
+
+    .fade-up {
+      opacity: 0;
+      transform: translateY(24px);
+      animation: fadeUp 0.9s ease forwards;
+    }
+
+    .fade-up.delay-1 { animation-delay: 0.12s; }
+    .fade-up.delay-2 { animation-delay: 0.22s; }
+
+    @keyframes fadeUp {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @media (max-width: 860px) {
+      body {
+        overflow-y: auto;
+      }
+
+      .scene {
+        padding: 32px 18px;
+      }
+
+      .login-stage {
+        grid-template-columns: 1fr;
+        gap: 18px;
+      }
+
+      .intro-panel {
+        text-align: center;
+        padding: 8px 6px 0;
+      }
+
+      .intro-copy {
+        max-width: none;
+      }
+
+      .ornament,
+      .meta-note div {
+        justify-content: center;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .letter-shell {
+        padding: 16px;
+        border-radius: 20px;
+      }
+
+      .letter-paper {
+        padding: 34px 22px 28px;
+      }
+
+      .paper-head .title {
+        font-size: 40px;
+      }
+
+      .seal-btn {
+        width: 96px;
+        height: 96px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="petalsCanvas"></canvas>
+  <canvas id="sparkCanvas"></canvas>
+
+  <div class="scene">
+    <div class="login-stage">
+      <section class="intro-panel fade-up">
+        <h1>请先解锁<span>这一封信</span></h1>
+        <p class="intro-copy">
+          输对的密码才能看
+        </p>
+        <div class="ornament"><i class="fa-solid fa-heart"></i></div>
+      </section>
+
+      <section class="letter-panel fade-up delay-1" id="panel3d">
+        <div class="letter-shell">
+          <div class="stamp"><i class="fa-solid fa-feather"></i></div>
+          <div class="letter-paper">
+            <span class="paper-heart tl"><i class="fa-solid fa-heart"></i></span>
+            <span class="paper-heart tr"><i class="fa-solid fa-heart"></i></span>
+            <span class="paper-heart bl"><i class="fa-solid fa-heart"></i></span>
+            <span class="paper-heart br"><i class="fa-solid fa-heart"></i></span>
+
+            <div class="paper-head">
+              <div class="eyebrow">Only For You</div>
+              <div class="title">Unlock the Letter</div>
+              <div class="subline"><i class="fa-solid fa-heart"></i></div>
+            </div>
+
+            <div class="form-area">
+              <p class="paper-text">
+                请输入密码
+              </p>
+
+              <label class="field" for="pw">
+                <i class="fa-solid fa-key"></i>
+                <input id="pw" type="password" placeholder="请输入密码" autocomplete="current-password" />
+              </label>
+
+              <div class="actions">
+                <button class="seal-btn" id="btn" type="button" aria-label="解锁信件">
+                  <span class="seal-inner">
+                    <span class="seal-heart">♥</span>
+                    <span class="seal-text">Unlock</span>
+                  </span>
+                </button>
+              </div>
+
+              <div class="status" id="msg" aria-live="polite"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const $ = (id) => document.getElementById(id);
+      const ENC_URL = "./index.enc";
+      const petalsCanvas = $("petalsCanvas");
+      const sparkCanvas = $("sparkCanvas");
+      const petalsCtx = petalsCanvas.getContext("2d");
+      const sparkCtx = sparkCanvas.getContext("2d");
+      const panel3d = $("panel3d");
+      const btn = $("btn");
+      const msg = $("msg");
+      const pw = $("pw");
+      let currentBlobUrl = null;
+
+      function resizeCanvases() {
+        petalsCanvas.width = window.innerWidth;
+        petalsCanvas.height = window.innerHeight;
+        sparkCanvas.width = window.innerWidth;
+        sparkCanvas.height = window.innerHeight;
+      }
+
+      window.addEventListener("resize", resizeCanvases);
+      resizeCanvases();
+
+      function b64ToBytes(b64) {
+        const bin = atob(b64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) {
+          bytes[i] = bin.charCodeAt(i);
+        }
+        return bytes;
+      }
+
+      function bytesToText(bytes) {
+        return new TextDecoder("utf-8").decode(bytes);
+      }
+
+      async function deriveKey(password, saltBytes) {
+        const enc = new TextEncoder();
+        const baseKey = await crypto.subtle.importKey(
+          "raw",
+          enc.encode(password),
+          "PBKDF2",
+          false,
+          ["deriveKey"]
+        );
+
+        return crypto.subtle.deriveKey(
+          { name: "PBKDF2", salt: saltBytes, iterations: 200000, hash: "SHA-256" },
+          baseKey,
+          { name: "AES-GCM", length: 256 },
+          false,
+          ["decrypt"]
+        );
+      }
+
+      function buildCipherData(payload) {
+        if (payload.data) {
+          return b64ToBytes(payload.data);
+        }
+
+        const tag = b64ToBytes(payload.tag);
+        const ct = b64ToBytes(payload.ct);
+        const data = new Uint8Array(ct.length + tag.length);
+        data.set(ct, 0);
+        data.set(tag, ct.length);
+        return data;
+      }
+
+      function injectBaseTag(htmlText) {
+        const baseHref = new URL("./", window.location.href).href;
+        if (/<base\s/i.test(htmlText)) {
+          return htmlText;
+        }
+        if (/<head[^>]*>/i.test(htmlText)) {
+          return htmlText.replace(/<head([^>]*)>/i, `<head$1><base href="${baseHref}">`);
+        }
+        return `<base href="${baseHref}">` + htmlText;
+      }
+
+      async function decryptIndex(password) {
+        const res = await fetch(ENC_URL, { cache: "no-store" });
+        if (!res.ok) {
+          throw new Error("未找到 index.enc，请确认文件已放在当前目录");
+        }
+
+        const payload = await res.json();
+        const salt = b64ToBytes(payload.salt);
+        const nonce = b64ToBytes(payload.nonce);
+        const data = buildCipherData(payload);
+        const key = await deriveKey(password, salt);
+        const plainBuffer = await crypto.subtle.decrypt({ name: "AES-GCM", iv: nonce }, key, data);
+        const htmlText = injectBaseTag(bytesToText(new Uint8Array(plainBuffer)));
+        return new Blob([htmlText], { type: "text/html;charset=utf-8" });
+      }
+
+      function setStatus(text, isOk) {
+        msg.textContent = text;
+        msg.classList.toggle("ok", Boolean(isOk));
+      }
+
+      function spawnFloatingPetals() {
+        const symbols = ["\u2764", "\u273f", "\u2740", "\u2665"];
+        for (let i = 0; i < 8; i++) {
+          const petal = document.createElement("div");
+          petal.className = "floating-petal";
+          petal.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+          petal.style.left = (6 + Math.random() * 88) + "%";
+          petal.style.fontSize = (16 + Math.random() * 18) + "px";
+          petal.style.setProperty("--drift", (-60 + Math.random() * 120) + "px");
+          petal.style.animationDuration = (10 + Math.random() * 12) + "s";
+          petal.style.animationDelay = (Math.random() * 6) + "s";
+          petal.style.opacity = 0.15 + Math.random() * 0.2;
+          document.body.appendChild(petal);
+        }
+      }
+
+      class Petal {
+        constructor() {
+          this.reset(true);
+        }
+
+        reset(initial) {
+          this.x = Math.random() * petalsCanvas.width;
+          this.y = initial ? Math.random() * petalsCanvas.height : -40 - Math.random() * 160;
+          this.size = 10 + Math.random() * 16;
+          this.speed = 0.3 + Math.random() * 0.7;
+          this.phase = Math.random() * Math.PI * 2;
+          this.rotation = Math.random() * Math.PI * 2;
+          this.rotationSpeed = (Math.random() - 0.5) * 0.02;
+          this.opacity = 0.22 + Math.random() * 0.35;
+          this.color = ["#f3b6c3", "#f7c7cf", "#f6d6da", "#eb9db2", "#f1b9a5"][Math.floor(Math.random() * 5)];
+        }
+
+        update() {
+          this.y += this.speed;
+          this.x += Math.sin(this.y * 0.01 + this.phase) * 0.55;
+          this.rotation += this.rotationSpeed;
+          if (this.y > petalsCanvas.height + 40) {
+            this.reset(false);
+          }
+        }
+
+        draw(ctx) {
+          ctx.save();
+          ctx.translate(this.x, this.y);
+          ctx.rotate(this.rotation);
+          ctx.globalAlpha = this.opacity;
+          ctx.fillStyle = this.color;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, this.size * 0.56, this.size * 0.32, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      const petals = Array.from({ length: 26 }, () => new Petal());
+
+      function animatePetals() {
+        petalsCtx.clearRect(0, 0, petalsCanvas.width, petalsCanvas.height);
+        petals.forEach((petal) => {
+          petal.update();
+          petal.draw(petalsCtx);
+        });
+        requestAnimationFrame(animatePetals);
+      }
+
+      const sparks = [];
+
+      function burstSparks(x, y, count) {
+        for (let i = 0; i < count; i++) {
+          sparks.push({
+            x,
+            y,
+            vx: (Math.random() - 0.5) * 4.6,
+            vy: -1 - Math.random() * 4.4,
+            life: 40 + Math.random() * 24,
+            size: 1.6 + Math.random() * 2.8,
+            opacity: 0.75 + Math.random() * 0.25
+          });
+        }
+      }
+
+      function animateSparks() {
+        sparkCtx.clearRect(0, 0, sparkCanvas.width, sparkCanvas.height);
+        for (let i = sparks.length - 1; i >= 0; i--) {
+          const item = sparks[i];
+          item.x += item.vx;
+          item.y += item.vy;
+          item.vy += 0.04;
+          item.life -= 1;
+          item.opacity *= 0.96;
+
+          if (item.life <= 0 || item.opacity <= 0.03) {
+            sparks.splice(i, 1);
+            continue;
+          }
+
+          sparkCtx.save();
+          sparkCtx.globalAlpha = item.opacity;
+          sparkCtx.fillStyle = "#f2cb8f";
+          sparkCtx.beginPath();
+          sparkCtx.arc(item.x, item.y, item.size, 0, Math.PI * 2);
+          sparkCtx.fill();
+          sparkCtx.restore();
+        }
+        requestAnimationFrame(animateSparks);
+      }
+
+      async function unlock() {
+        if (btn.disabled) {
+          return;
+        }
+
+        const password = pw.value.trim();
+        if (!password) {
+          setStatus("请输入密码。");
+          pw.focus();
+          return;
+        }
+
+        btn.disabled = true;
+        setStatus("正在解密信件，请稍候...", true);
+
+        const rect = btn.getBoundingClientRect();
+        burstSparks(rect.left + rect.width / 2, rect.top + rect.height / 2, 18);
+
+        try {
+          const blob = await decryptIndex(password);
+          if (currentBlobUrl) {
+            URL.revokeObjectURL(currentBlobUrl);
+          }
+          currentBlobUrl = URL.createObjectURL(blob);
+          setStatus("解锁成功，正在打开信件...", true);
+          setTimeout(() => {
+            window.location.href = currentBlobUrl;
+          }, 320);
+        } catch (error) {
+          console.warn(error);
+          setStatus("解锁失败：密码错误");
+          btn.disabled = false;
+        }
+      }
+
+      btn.addEventListener("click", unlock);
+      pw.addEventListener("keydown", (event) => {
+        if (event.key === "Enter") {
+          unlock();
+        }
+      });
+
+      document.addEventListener("mousemove", (event) => {
+        const rect = panel3d.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const dx = (event.clientX - cx) / rect.width;
+        const dy = (event.clientY - cy) / rect.height;
+        panel3d.style.transform = "rotateY(" + (dx * 4.5) + "deg) rotateX(" + (-dy * 4.5) + "deg)";
+      });
+
+      document.addEventListener("mouseleave", () => {
+        panel3d.style.transform = "";
+      });
+
+      spawnFloatingPetals();
+      animatePetals();
+      animateSparks();
+      pw.focus();
+    })();
+  </script>
+</body>
+</html>
